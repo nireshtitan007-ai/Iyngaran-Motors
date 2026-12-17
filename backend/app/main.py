@@ -7,13 +7,23 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.core.config import get_settings
-from app.core.database import close_mongo_connection, connect_to_mongo, ensure_phase1_indexes
+from app.core.database import (
+    close_mongo_connection,
+    connect_to_mongo,
+    ensure_phase1_indexes,
+    ensure_phase2_and_audit_indexes,
+)
 from app.core.exceptions import register_exception_handlers
 from app.core.rate_limit import limiter
+from app.core.storage_router import router as storage_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
 from app.modules.businesses.router import branches_router, businesses_router
+from app.modules.inspections.router import router as inspections_router
+from app.modules.inventory.router import router as inventory_router
+from app.modules.inventory_audit.router import router as inventory_audit_router
 from app.modules.rbac.router import router as rbac_router
+from app.modules.vehicles.router import router as vehicles_router
 
 
 @asynccontextmanager
@@ -22,6 +32,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if settings.app_env != "test":
         db = await connect_to_mongo()
         await ensure_phase1_indexes(db)
+        await ensure_phase2_and_audit_indexes(db)
     yield
     if settings.app_env != "test":
         await close_mongo_connection()
@@ -54,6 +65,11 @@ def create_app() -> FastAPI:
     app.include_router(branches_router, prefix=prefix)
     app.include_router(rbac_router, prefix=prefix)
     app.include_router(audit_router, prefix=prefix)
+    app.include_router(vehicles_router, prefix=prefix)
+    app.include_router(inventory_router, prefix=prefix)
+    app.include_router(inspections_router, prefix=prefix)
+    app.include_router(inventory_audit_router, prefix=prefix)
+    app.include_router(storage_router, prefix=prefix)
 
     @app.get("/health", tags=["Health"])
     async def health_check() -> dict[str, str]:

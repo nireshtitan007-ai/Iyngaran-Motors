@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/api/client.ts","./src/components/layout/appshell.tsx","./src/components/ui/formcontrols.tsx","./src/features/auth/loginpage.tsx","./src/features/auth/registerpage.tsx","./src/features/dashboard/workspacehome.tsx","./src/features/onboarding/onboardingpage.tsx","./src/stores/authstore.tsx"],"version":"5.9.3"}

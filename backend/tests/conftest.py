@@ -48,6 +48,12 @@ def _matches(doc: dict[str, Any], query: dict[str, Any]) -> bool:
                 elif op == "$ne":
                     if actual == val:
                         return False
+                elif op == "$gte":
+                    if actual is None or actual < val:
+                        return False
+                elif op == "$lte":
+                    if actual is None or actual > val:
+                        return False
                 elif op == "$type":
                     if val == "string" and not isinstance(actual, str):
                         return False
@@ -80,7 +86,7 @@ class _InMemoryCursor:
 
     def sort(self, field: str, direction: int) -> "_InMemoryCursor":
         self._docs.sort(
-            key=lambda d: (d.get(field) is None, d.get(field)),
+            key=lambda d: (d.get(field) is None, d.get(field), str(d.get("_id", ""))),
             reverse=(direction == -1),
         )
         return self
@@ -205,23 +211,25 @@ async def test_db() -> Any:
     if test_uri:
         from pymongo import AsyncMongoClient
 
-        from app.core.database import ensure_phase1_indexes
+        from app.core.database import ensure_phase1_indexes, ensure_phase2_and_audit_indexes
 
         client = AsyncMongoClient(test_uri)
         db = client["iyngaran_motors_test"]
         for name in await db.list_collection_names():
             await db[name].drop()
         await ensure_phase1_indexes(db)
+        await ensure_phase2_and_audit_indexes(db)
         set_database_override(db)
         yield db
         for name in await db.list_collection_names():
             await db[name].drop()
         await client.close()
     else:
-        from app.core.database import ensure_phase1_indexes
+        from app.core.database import ensure_phase1_indexes, ensure_phase2_and_audit_indexes
 
         db = InMemoryAsyncDatabase()
         await ensure_phase1_indexes(db)  # type: ignore[arg-type]
+        await ensure_phase2_and_audit_indexes(db)  # type: ignore[arg-type]
         set_database_override(db)
         yield db
 

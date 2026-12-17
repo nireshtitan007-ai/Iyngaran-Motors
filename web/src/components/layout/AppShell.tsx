@@ -1,7 +1,25 @@
 import React from "react";
-import { Bike, Building2, LogOut, ShieldCheck } from "lucide-react";
+import { NavLink } from "react-router-dom";
+import {
+  BarChart3,
+  Bike,
+  Building2,
+  ClipboardCheck,
+  FileSpreadsheet,
+  LayoutDashboard,
+  LogOut,
+  ShieldCheck,
+} from "lucide-react";
 import { useAuth } from "../../stores/authStore";
 import { Button } from "../ui/FormControls";
+
+const navItems = [
+  { to: "/", label: "Overview", icon: LayoutDashboard },
+  { to: "/vehicles", label: "Vehicles & Stock", icon: Bike },
+  { to: "/inspections", label: "Inspections", icon: ClipboardCheck },
+  { to: "/audit/bulk", label: "Bulk Audit (Excel/CSV)", icon: FileSpreadsheet },
+  { to: "/audit/dashboard", label: "Audit & Approvals", icon: BarChart3 },
+];
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, memberships, activeBusiness, selectBusiness, logout } = useAuth();
@@ -41,7 +59,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               </div>
             )}
 
-            <div className="hidden sm:flex items-center gap-2 text-right">
+            <div className="hidden md:flex items-center gap-2 text-right">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
               <div className="text-xs">
                 <div className="font-semibold text-slate-800">{user?.full_name}</div>
@@ -55,6 +73,33 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             </Button>
           </div>
         </div>
+
+        {activeBusiness && (
+          <nav className="border-t border-slate-100 bg-slate-50/70">
+            <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-1.5 sm:px-6">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.to === "/"}
+                    className={({ isActive }) =>
+                      `inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                        isActive
+                          ? "bg-indigo-600 text-white shadow-xs"
+                          : "text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+                      }`
+                    }
+                  >
+                    <Icon className="h-4 w-4" />
+                    {item.label}
+                  </NavLink>
+                );
+              })}
+            </div>
+          </nav>
+        )}
       </header>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">{children}</main>

@@ -62,17 +62,25 @@ async function attemptRefresh(): Promise<string | null> {
   return data.access_token as string;
 }
 
-export async function apiRequest<T>(
+async function fetchWithAuth(
   path: string,
-  options: RequestInit & { requireTenant?: boolean; skipAuth?: boolean } = {}
-): Promise<T> {
-  const { requireTenant = false, skipAuth = false, headers: customHeaders, ...rest } = options;
+  options: RequestInit & { requireTenant?: boolean; skipAuth?: boolean; isMultipart?: boolean } = {}
+): Promise<Response> {
+  const {
+    requireTenant = false,
+    skipAuth = false,
+    isMultipart = false,
+    headers: customHeaders,
+    ...rest
+  } = options;
 
   const buildHeaders = (accessToken: string | null): HeadersInit => {
     const h: Record<string, string> = {
-      "Content-Type": "application/json",
       ...(customHeaders as Record<string, string> | undefined),
     };
+    if (!isMultipart && !h["Content-Type"]) {
+      h["Content-Type"] = "application/json";
+    }
     if (!skipAuth && accessToken) {
       h["Authorization"] = `Bearer ${accessToken}`;
     }
@@ -85,10 +93,9 @@ export async function apiRequest<T>(
     return h;
   };
 
-  let token = tokenStorage.getAccessToken();
   let res = await fetch(`${API_BASE}${path}`, {
     ...rest,
-    headers: buildHeaders(token),
+    headers: buildHeaders(tokenStorage.getAccessToken()),
   });
 
   if (res.status === 401 && !skipAuth && tokenStorage.getRefreshToken()) {
@@ -105,11 +112,17 @@ export async function apiRequest<T>(
       });
     }
   }
+  return res;
+}
 
+export async function apiRequest<T>(
+  path: string,
+  options: RequestInit & { requireTenant?: boolean; skipAuth?: boolean } = {}
+): Promise<T> {
+  const res = await fetchWithAuth(path, options);
   if (res.status === 204) {
     return undefined as T;
   }
-
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = body as ApiErrorShape;
@@ -119,6 +132,51 @@ export async function apiRequest<T>(
       err?.error?.code || "http_error"
     );
   }
-
   return body as T;
+}
+
+export async function apiUpload<T>(
+  path: string,
+  formData: FormData,
+  options: { requireTenant?: boolean } = { requireTenant: true }
+): Promise<T> {
+  const res = await fetchWithAuth(path, {
+    method: "POST",
+    body: formData,
+    isMultipart: true,
+    requireTenant: options.requireTenant ?? true,
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = body as ApiErrorShape;
+    throw new ApiClientError(
+      err?.error?.message || `Upload failed (${res.status})`,
+      res.status,
+      err?.error?.code || "upload_error"
+    );
+  }
+  return body as T;
+}
+
+export async function apiDownload(
+  path: string,
+  filename: string,
+  options: { requireTenant?: boolean } = { requireTenant: true }
+): Promise<void> {
+  const res = await fetchWithAuth(path, {
+    method: "GET",
+    requireTenant: options.requireTenant ?? true,
+  });
+  if (!res.ok) {
+    throw new ApiClientError(`Download failed (${res.status})`, res.status);
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }

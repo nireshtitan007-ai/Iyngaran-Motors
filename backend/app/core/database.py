@@ -120,3 +120,111 @@ async def ensure_phase1_indexes(db: AsyncDatabase) -> None:
         [("business_id", ASCENDING), ("entity_type", ASCENDING), ("entity_id", ASCENDING), ("created_at", DESCENDING)],
         name="idx_audit_entity",
     )
+
+
+async def ensure_phase2_and_audit_indexes(db: Any) -> None:
+    """Create indexes for Vehicles, Media, Inventory, Inspections, and Audit/Import collections."""
+    # idempotency_records
+    await db["idempotency_records"].create_index(
+        [("business_id", ASCENDING), ("endpoint", ASCENDING), ("key", ASCENDING)],
+        unique=True,
+        name="uq_idempotency_key",
+    )
+    await db["idempotency_records"].create_index(
+        [("expires_at", ASCENDING)], expireAfterSeconds=0, name="ttl_idempotency_expiry"
+    )
+
+    # vehicles (business-scoped duplicate guards with partial indexes)
+    await db["vehicles"].create_index(
+        [("business_id", ASCENDING), ("vehicle_code", ASCENDING)],
+        unique=True,
+        name="uq_vehicles_business_code",
+    )
+    await db["vehicles"].create_index(
+        [("business_id", ASCENDING), ("registration_number_norm", ASCENDING)],
+        unique=True,
+        partialFilterExpression={"registration_number_norm": {"$type": "string"}},
+        name="uq_vehicles_business_reg_partial",
+    )
+    await db["vehicles"].create_index(
+        [("business_id", ASCENDING), ("chassis_number_norm", ASCENDING)],
+        unique=True,
+        partialFilterExpression={"chassis_number_norm": {"$type": "string"}},
+        name="uq_vehicles_business_chassis_partial",
+    )
+    await db["vehicles"].create_index(
+        [("business_id", ASCENDING), ("engine_number_norm", ASCENDING)],
+        unique=True,
+        partialFilterExpression={"engine_number_norm": {"$type": "string"}},
+        name="uq_vehicles_business_engine_partial",
+    )
+    await db["vehicles"].create_index(
+        [("business_id", ASCENDING), ("branch_id", ASCENDING), ("availability_status", ASCENDING), ("created_at", DESCENDING)],
+        name="idx_vehicles_branch_status",
+    )
+    await db["vehicles"].create_index(
+        [("business_id", ASCENDING), ("availability_status", ASCENDING), ("brand", ASCENDING), ("model", ASCENDING)],
+        name="idx_vehicles_brand_model",
+    )
+
+    # vehicle_images & vehicle_documents
+    await db["vehicle_images"].create_index(
+        [("business_id", ASCENDING), ("vehicle_id", ASCENDING), ("created_at", ASCENDING)],
+        name="idx_vehicle_images_vehicle",
+    )
+    await db["vehicle_documents"].create_index(
+        [("business_id", ASCENDING), ("vehicle_id", ASCENDING), ("document_type", ASCENDING)],
+        name="idx_vehicle_docs_vehicle",
+    )
+
+    # inventory_history
+    await db["inventory_history"].create_index(
+        [("business_id", ASCENDING), ("vehicle_id", ASCENDING), ("created_at", DESCENDING)],
+        name="idx_inv_history_vehicle",
+    )
+
+    # inspection_templates & inspections
+    await db["inspection_templates"].create_index(
+        [("business_id", ASCENDING), ("condition_type", ASCENDING), ("is_default", ASCENDING)],
+        name="idx_inspection_templates_type",
+    )
+    await db["inspections"].create_index(
+        [("business_id", ASCENDING), ("vehicle_id", ASCENDING), ("created_at", DESCENDING)],
+        name="idx_inspections_vehicle",
+    )
+    await db["inspections"].create_index(
+        [("business_id", ASCENDING), ("branch_id", ASCENDING), ("approval_status", ASCENDING)],
+        name="idx_inspections_branch_status",
+    )
+
+    # audit_sessions, audit_records, audit_activity_logs
+    await db["audit_sessions"].create_index(
+        [("business_id", ASCENDING), ("created_at", DESCENDING)],
+        name="idx_audit_sessions_business",
+    )
+    await db["audit_records"].create_index(
+        [("business_id", ASCENDING), ("audit_session_id", ASCENDING), ("vehicle_id", ASCENDING)],
+        name="idx_audit_records_session_vehicle",
+    )
+    await db["audit_activity_logs"].create_index(
+        [("business_id", ASCENDING), ("vehicle_id", ASCENDING), ("created_at", DESCENDING)],
+        name="idx_audit_activity_vehicle",
+    )
+    await db["audit_activity_logs"].create_index(
+        [("business_id", ASCENDING), ("import_batch_id", ASCENDING)],
+        name="idx_audit_activity_batch",
+    )
+
+    # import_batches, import_errors, approval_requests
+    await db["import_batches"].create_index(
+        [("business_id", ASCENDING), ("created_at", DESCENDING)],
+        name="idx_import_batches_business",
+    )
+    await db["import_errors"].create_index(
+        [("business_id", ASCENDING), ("import_batch_id", ASCENDING), ("row_number", ASCENDING)],
+        name="idx_import_errors_batch_row",
+    )
+    await db["approval_requests"].create_index(
+        [("business_id", ASCENDING), ("status", ASCENDING), ("created_at", DESCENDING)],
+        name="idx_approval_requests_status",
+    )

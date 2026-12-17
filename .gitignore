@@ -39,5 +39,7 @@ web-build/
 # Logs & OS
 logs/
 *.log
+.private_storage/
+*.tsbuildinfo
 .DS_Store
 Thumbs.db
