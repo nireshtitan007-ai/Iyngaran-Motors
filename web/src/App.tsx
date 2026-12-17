@@ -16,6 +16,7 @@ import { PaymentsPage } from "./features/payments/PaymentsPage";
 import { ServicePage } from "./features/service/ServicePage";
 import { AnalyticsPage } from "./features/analytics/AnalyticsPage";
 import { TeamAndSettingsPage } from "./features/team/TeamAndSettingsPage";
+import { PublicCataloguePage } from "./features/public-catalogue/PublicCataloguePage";
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
@@ -39,6 +40,7 @@ export const App: React.FC = () => {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/dealer/:slug" element={<PublicCataloguePage />} />
           <Route path="/onboarding" element={<ProtectedRoute><OnboardingPage /></ProtectedRoute>} />
           <Route path="/" element={<ProtectedRoute><WorkspaceHome /></ProtectedRoute>} />
           <Route path="/vehicles" element={<ProtectedRoute><VehiclesPage /></ProtectedRoute>} />

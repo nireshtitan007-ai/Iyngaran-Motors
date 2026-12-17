@@ -316,3 +316,15 @@ async def ensure_phase4_indexes(db: Any) -> None:
         [("business_id", ASCENDING), ("vehicle_id", ASCENDING), ("created_at", DESCENDING)],
         name="idx_service_vehicle",
     )
+
+
+async def ensure_phase5_6_indexes(db: Any) -> None:
+    """Create indexes for Notifications and Future AI Drafts."""
+    await db["notifications"].create_index(
+        [("recipient_user_id", ASCENDING), ("is_read", ASCENDING), ("created_at", DESCENDING)],
+        name="idx_notifications_recipient",
+    )
+    await db["ai_drafts"].create_index(
+        [("business_id", ASCENDING), ("review_status", ASCENDING), ("created_at", DESCENDING)],
+        name="idx_ai_drafts_business_status",
+    )

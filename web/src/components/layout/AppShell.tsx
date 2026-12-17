@@ -97,10 +97,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     to={item.to}
                     end={item.to === "/"}
                     className={({ isActive }) =>
-                      `inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-                        isActive
-                          ? "bg-indigo-600 text-white shadow-xs"
-                          : "text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+                      `inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition ${isActive
+                        ? "bg-indigo-600 text-white shadow-xs"
+                        : "text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
                       }`
                     }
                   >

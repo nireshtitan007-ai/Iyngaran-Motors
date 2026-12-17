@@ -216,6 +216,7 @@ async def test_db() -> Any:
             ensure_phase2_and_audit_indexes,
             ensure_phase3_indexes,
             ensure_phase4_indexes,
+            ensure_phase5_6_indexes,
         )
 
         client = AsyncMongoClient(test_uri)
@@ -226,6 +227,7 @@ async def test_db() -> Any:
         await ensure_phase2_and_audit_indexes(db)
         await ensure_phase3_indexes(db)
         await ensure_phase4_indexes(db)
+        await ensure_phase5_6_indexes(db)
         set_database_override(db)
         yield db
         for name in await db.list_collection_names():
@@ -237,6 +239,7 @@ async def test_db() -> Any:
             ensure_phase2_and_audit_indexes,
             ensure_phase3_indexes,
             ensure_phase4_indexes,
+            ensure_phase5_6_indexes,
         )
 
         db = InMemoryAsyncDatabase()
@@ -244,6 +247,7 @@ async def test_db() -> Any:
         await ensure_phase2_and_audit_indexes(db)  # type: ignore[arg-type]
         await ensure_phase3_indexes(db)  # type: ignore[arg-type]
         await ensure_phase4_indexes(db)  # type: ignore[arg-type]
+        await ensure_phase5_6_indexes(db)  # type: ignore[arg-type]
         set_database_override(db)
         yield db
 

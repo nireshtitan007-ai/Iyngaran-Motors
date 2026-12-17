@@ -9,6 +9,7 @@ from app.core.database import (
     ensure_phase2_and_audit_indexes,
     ensure_phase3_indexes,
     ensure_phase4_indexes,
+    ensure_phase5_6_indexes,
 )
 from app.core.logging import get_logger
 
@@ -21,7 +22,8 @@ async def run() -> None:
     await ensure_phase2_and_audit_indexes(db)
     await ensure_phase3_indexes(db)
     await ensure_phase4_indexes(db)
-    logger.info("Successfully initialized Phase 1-4 MongoDB indexes.")
+    await ensure_phase5_6_indexes(db)
+    logger.info("Successfully initialized all MongoDB indexes (Phases 1-6).")
     await close_mongo_connection()
 
 
