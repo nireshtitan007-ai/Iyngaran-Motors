@@ -1,0 +1,11 @@
+[project]
+name = "iyngaran-motors-backend"
+version = "0.1.0"
+description = "Iyngaran Motors Two-Wheeler Business Management SaaS Backend"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
