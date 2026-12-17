@@ -13,10 +13,12 @@ from app.core.database import (
     ensure_phase1_indexes,
     ensure_phase2_and_audit_indexes,
     ensure_phase3_indexes,
+    ensure_phase4_indexes,
 )
 from app.core.exceptions import register_exception_handlers
 from app.core.rate_limit import limiter
 from app.core.storage_router import router as storage_router
+from app.modules.analytics.router import router as analytics_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
 from app.modules.businesses.router import branches_router, businesses_router
@@ -27,6 +29,7 @@ from app.modules.inventory_audit.router import router as inventory_audit_router
 from app.modules.payments.router import router as payments_router
 from app.modules.rbac.router import router as rbac_router
 from app.modules.sales.router import quotations_router, sales_router
+from app.modules.service.router import router as service_router
 from app.modules.vehicles.router import router as vehicles_router
 
 
@@ -38,6 +41,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await ensure_phase1_indexes(db)
         await ensure_phase2_and_audit_indexes(db)
         await ensure_phase3_indexes(db)
+        await ensure_phase4_indexes(db)
     yield
     if settings.app_env != "test":
         await close_mongo_connection()
@@ -78,6 +82,8 @@ def create_app() -> FastAPI:
     app.include_router(quotations_router, prefix=prefix)
     app.include_router(sales_router, prefix=prefix)
     app.include_router(payments_router, prefix=prefix)
+    app.include_router(service_router, prefix=prefix)
+    app.include_router(analytics_router, prefix=prefix)
     app.include_router(storage_router, prefix=prefix)
 
     @app.get("/health", tags=["Health"])

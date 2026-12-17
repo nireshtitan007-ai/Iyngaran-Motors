@@ -295,3 +295,24 @@ async def ensure_phase3_indexes(db: Any) -> None:
         [("business_id", ASCENDING), ("sale_id", ASCENDING), ("verification_status", ASCENDING)],
         name="idx_payments_sale_verification",
     )
+
+
+async def ensure_phase4_indexes(db: Any) -> None:
+    """Create indexes for Service Records and Notifications."""
+    await db["service_records"].create_index(
+        [("business_id", ASCENDING), ("service_number", ASCENDING)],
+        unique=True,
+        name="uq_service_records_business_number",
+    )
+    await db["service_records"].create_index(
+        [("business_id", ASCENDING), ("next_service_due_date", ASCENDING)],
+        name="idx_service_next_due",
+    )
+    await db["service_records"].create_index(
+        [("business_id", ASCENDING), ("insurance_expiry_date", ASCENDING)],
+        name="idx_service_insurance_expiry",
+    )
+    await db["service_records"].create_index(
+        [("business_id", ASCENDING), ("vehicle_id", ASCENDING), ("created_at", DESCENDING)],
+        name="idx_service_vehicle",
+    )

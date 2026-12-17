@@ -9,9 +9,12 @@ import {
   FileSpreadsheet,
   LayoutDashboard,
   LogOut,
+  PieChart,
   Receipt,
+  Settings,
   ShieldCheck,
   Users,
+  Wrench,
 } from "lucide-react";
 import { useAuth } from "../../stores/authStore";
 import { Button } from "../ui/FormControls";
@@ -23,8 +26,11 @@ const navItems = [
   { to: "/crm", label: "CRM & Leads", icon: Users },
   { to: "/sales", label: "Sales", icon: Receipt },
   { to: "/payments", label: "Payments", icon: Banknote },
+  { to: "/service", label: "Service", icon: Wrench },
+  { to: "/analytics", label: "Analytics", icon: PieChart },
   { to: "/audit/bulk", label: "Bulk Audit", icon: FileSpreadsheet },
   { to: "/audit/dashboard", label: "Audit & Approvals", icon: BarChart3 },
+  { to: "/team", label: "Team & Settings", icon: Settings },
 ];
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
