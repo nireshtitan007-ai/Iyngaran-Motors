@@ -10,6 +10,9 @@ import { NewVehiclePage } from "./features/vehicles/NewVehiclePage";
 import { InspectionsPage } from "./features/inspections/InspectionsPage";
 import { BulkAuditPage } from "./features/audit/BulkAuditPage";
 import { AuditDashboardPage } from "./features/audit/AuditDashboardPage";
+import { CRMPage } from "./features/crm/CRMPage";
+import { SalesPage } from "./features/sales/SalesPage";
+import { PaymentsPage } from "./features/payments/PaymentsPage";
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
@@ -38,6 +41,9 @@ export const App: React.FC = () => {
           <Route path="/vehicles" element={<ProtectedRoute><VehiclesPage /></ProtectedRoute>} />
           <Route path="/vehicles/new" element={<ProtectedRoute><NewVehiclePage /></ProtectedRoute>} />
           <Route path="/inspections" element={<ProtectedRoute><InspectionsPage /></ProtectedRoute>} />
+          <Route path="/crm" element={<ProtectedRoute><CRMPage /></ProtectedRoute>} />
+          <Route path="/sales" element={<ProtectedRoute><SalesPage /></ProtectedRoute>} />
+          <Route path="/payments" element={<ProtectedRoute><PaymentsPage /></ProtectedRoute>} />
           <Route path="/audit/bulk" element={<ProtectedRoute><BulkAuditPage /></ProtectedRoute>} />
           <Route path="/audit/dashboard" element={<ProtectedRoute><AuditDashboardPage /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />

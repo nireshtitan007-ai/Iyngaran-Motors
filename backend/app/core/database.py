@@ -228,3 +228,70 @@ async def ensure_phase2_and_audit_indexes(db: Any) -> None:
         [("business_id", ASCENDING), ("status", ASCENDING), ("created_at", DESCENDING)],
         name="idx_approval_requests_status",
     )
+
+
+async def ensure_phase3_indexes(db: Any) -> None:
+    """Create indexes for Customers, Leads, Quotations, Sales, and Payments."""
+    # customers
+    await db["customers"].create_index(
+        [("business_id", ASCENDING), ("mobile_number_norm", ASCENDING)],
+        unique=True,
+        name="uq_customers_business_mobile",
+    )
+    await db["customers"].create_index(
+        [("business_id", ASCENDING), ("name", ASCENDING)],
+        name="idx_customers_business_name",
+    )
+
+    # leads
+    await db["leads"].create_index(
+        [("business_id", ASCENDING), ("branch_id", ASCENDING), ("lead_status", ASCENDING), ("follow_up_date", ASCENDING)],
+        name="idx_leads_pipeline",
+    )
+    await db["leads"].create_index(
+        [("business_id", ASCENDING), ("assigned_salesperson_id", ASCENDING), ("lead_status", ASCENDING)],
+        name="idx_leads_salesperson",
+    )
+    await db["leads"].create_index(
+        [("business_id", ASCENDING), ("customer_id", ASCENDING)],
+        name="idx_leads_customer",
+    )
+
+    # quotations
+    await db["quotations"].create_index(
+        [("business_id", ASCENDING), ("quote_number", ASCENDING)],
+        unique=True,
+        name="uq_quotations_business_number",
+    )
+    await db["quotations"].create_index(
+        [("business_id", ASCENDING), ("customer_id", ASCENDING), ("created_at", DESCENDING)],
+        name="idx_quotations_customer",
+    )
+
+    # sales (partial unique index guarantees a vehicle cannot have two active sales)
+    await db["sales"].create_index(
+        [("business_id", ASCENDING), ("sale_number", ASCENDING)],
+        unique=True,
+        name="uq_sales_business_number",
+    )
+    await db["sales"].create_index(
+        [("business_id", ASCENDING), ("vehicle_id", ASCENDING)],
+        unique=True,
+        partialFilterExpression={"sale_status": {"$in": ["booked", "confirmed", "delivered"]}},
+        name="uq_sales_active_vehicle_partial",
+    )
+    await db["sales"].create_index(
+        [("business_id", ASCENDING), ("branch_id", ASCENDING), ("created_at", DESCENDING)],
+        name="idx_sales_branch_created",
+    )
+
+    # payments
+    await db["payments"].create_index(
+        [("business_id", ASCENDING), ("receipt_number", ASCENDING)],
+        unique=True,
+        name="uq_payments_business_receipt",
+    )
+    await db["payments"].create_index(
+        [("business_id", ASCENDING), ("sale_id", ASCENDING), ("verification_status", ASCENDING)],
+        name="idx_payments_sale_verification",
+    )

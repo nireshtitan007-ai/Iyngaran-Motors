@@ -1,6 +1,7 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 import {
+  Banknote,
   BarChart3,
   Bike,
   Building2,
@@ -8,7 +9,9 @@ import {
   FileSpreadsheet,
   LayoutDashboard,
   LogOut,
+  Receipt,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 import { useAuth } from "../../stores/authStore";
 import { Button } from "../ui/FormControls";
@@ -17,7 +20,10 @@ const navItems = [
   { to: "/", label: "Overview", icon: LayoutDashboard },
   { to: "/vehicles", label: "Vehicles & Stock", icon: Bike },
   { to: "/inspections", label: "Inspections", icon: ClipboardCheck },
-  { to: "/audit/bulk", label: "Bulk Audit (Excel/CSV)", icon: FileSpreadsheet },
+  { to: "/crm", label: "CRM & Leads", icon: Users },
+  { to: "/sales", label: "Sales", icon: Receipt },
+  { to: "/payments", label: "Payments", icon: Banknote },
+  { to: "/audit/bulk", label: "Bulk Audit", icon: FileSpreadsheet },
   { to: "/audit/dashboard", label: "Audit & Approvals", icon: BarChart3 },
 ];
 

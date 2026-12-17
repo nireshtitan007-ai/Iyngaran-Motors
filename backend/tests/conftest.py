@@ -211,7 +211,11 @@ async def test_db() -> Any:
     if test_uri:
         from pymongo import AsyncMongoClient
 
-        from app.core.database import ensure_phase1_indexes, ensure_phase2_and_audit_indexes
+        from app.core.database import (
+            ensure_phase1_indexes,
+            ensure_phase2_and_audit_indexes,
+            ensure_phase3_indexes,
+        )
 
         client = AsyncMongoClient(test_uri)
         db = client["iyngaran_motors_test"]
@@ -219,17 +223,23 @@ async def test_db() -> Any:
             await db[name].drop()
         await ensure_phase1_indexes(db)
         await ensure_phase2_and_audit_indexes(db)
+        await ensure_phase3_indexes(db)
         set_database_override(db)
         yield db
         for name in await db.list_collection_names():
             await db[name].drop()
         await client.close()
     else:
-        from app.core.database import ensure_phase1_indexes, ensure_phase2_and_audit_indexes
+        from app.core.database import (
+            ensure_phase1_indexes,
+            ensure_phase2_and_audit_indexes,
+            ensure_phase3_indexes,
+        )
 
         db = InMemoryAsyncDatabase()
         await ensure_phase1_indexes(db)  # type: ignore[arg-type]
         await ensure_phase2_and_audit_indexes(db)  # type: ignore[arg-type]
+        await ensure_phase3_indexes(db)  # type: ignore[arg-type]
         set_database_override(db)
         yield db
 
